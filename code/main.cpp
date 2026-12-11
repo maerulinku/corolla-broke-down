@@ -36,7 +36,7 @@ void delay(int cycles)
   }
 }
 
-// ---------------- Светодиоды ----------------
+// ---------------- РЎРІРµС‚РѕРґРёРѕРґС‹ ----------------
 
 Pin<GPIOC::ODR,5> pin5;
 Pin<GPIOC::ODR,8> pin8;
@@ -51,12 +51,12 @@ Led led4(pin5a);
 constexpr std::uint32_t ledsCount = 4U;
 std::array<ILed*, ledsCount> leds = {&led1, &led2, &led3, &led4};
 
-// ---------------- Кнопка ----------------
+// ---------------- РљРЅРѕРїРєР° ----------------
 
-// Кнопка B1 подключена к PC13 и при нажатии замыкает пин на землю.
-// Поэтому на пине включаем внутреннюю подтяжку к питанию,
-// а нажатие читаем как низкий уровень (см. BUTTON_ACTIVE_LOW).
-// Для чтения состояния используем регистр IDR, а не ODR.
+// РљРЅРѕРїРєР° B1 РїРѕРґРєР»СЋС‡РµРЅР° Рє PC13 Рё РїСЂРё РЅР°Р¶Р°С‚РёРё Р·Р°РјС‹РєР°РµС‚ РїРёРЅ РЅР° Р·РµРјР»СЋ.
+// РџРѕСЌС‚РѕРјСѓ РЅР° РїРёРЅРµ РІРєР»СЋС‡Р°РµРј РІРЅСѓС‚СЂРµРЅРЅСЋСЋ РїРѕРґС‚СЏР¶РєСѓ Рє РїРёС‚Р°РЅРёСЋ,
+// Р° РЅР°Р¶Р°С‚РёРµ С‡РёС‚Р°РµРј РєР°Рє РЅРёР·РєРёР№ СѓСЂРѕРІРµРЅСЊ (СЃРј. BUTTON_ACTIVE_LOW).
+// Р”Р»СЏ С‡С‚РµРЅРёСЏ СЃРѕСЃС‚РѕСЏРЅРёСЏ РёСЃРїРѕР»СЊР·СѓРµРј СЂРµРіРёСЃС‚СЂ IDR, Р° РЅРµ ODR.
 Pin<GPIOC::IDR,13> pinButton;
 Button button(pinButton);
 
@@ -68,7 +68,7 @@ bool IsButtonPushed()
   return BUTTON_ACTIVE_LOW ? !level : level;
 }
 
-// ---------------- Режимы ----------------
+// ---------------- Р РµР¶РёРјС‹ ----------------
 
 ModeBlink<ledsCount> modeBlink(leds);
 ModeTree<ledsCount>  modeTree(leds);
@@ -79,35 +79,35 @@ std::array<IMode*, modesCount> modes = {&modeBlink, &modeTree, &modeChess};
 
 ModeManager<modesCount> modeManager(modes);
 
-constexpr std::uint32_t STEP_DELAY     = 1000000U; // задержка между шагами режима
+constexpr std::uint32_t STEP_DELAY     = 1000000U; // Р·Р°РґРµСЂР¶РєР° РјРµР¶РґСѓ С€Р°РіР°РјРё СЂРµР¶РёРјР°
 
 int main(void)
 {
   RCC::AHB1ENR::GPIOAEN::Enable::Set();
   RCC::AHB1ENR::GPIOCEN::Enable::Set();
 
-  // Светодиоды — на выход
+  // РЎРІРµС‚РѕРґРёРѕРґС‹ вЂ” РЅР° РІС‹С…РѕРґ
   GPIOA::MODER::MODER5::Output::Set();
   GPIOC::MODER::MODER5::Output::Set();
   GPIOC::MODER::MODER8::Output::Set();
   GPIOC::MODER::MODER9::Output::Set();
 
-  // PC13 — вход с подтяжкой к питанию (кнопка)
+  // PC13 вЂ” РІС…РѕРґ СЃ РїРѕРґС‚СЏР¶РєРѕР№ Рє РїРёС‚Р°РЅРёСЋ (РєРЅРѕРїРєР°)
   GPIOC::MODER::MODER13::Input::Set();
   GPIOC::PUPDR::PUPDR13::PullUp::Set();
 
-  // Включаем первый режим
+  // Р’РєР»СЋС‡Р°РµРј РїРµСЂРІС‹Р№ СЂРµР¶РёРј
   modeManager.NextMode();
 
   bool wasPushed = IsButtonPushed();
 
   while (1)
   {
-    // Один шаг текущего режима
+    // РћРґРёРЅ С€Р°Рі С‚РµРєСѓС‰РµРіРѕ СЂРµР¶РёРјР°
     modeManager.UpdateCurrentMode();
     delay(STEP_DELAY);
 
-    // Нажатие кнопки переключает на следующий режим
+    // РќР°Р¶Р°С‚РёРµ РєРЅРѕРїРєРё РїРµСЂРµРєР»СЋС‡Р°РµС‚ РЅР° СЃР»РµРґСѓСЋС‰РёР№ СЂРµР¶РёРј
     const bool pushed = IsButtonPushed();
     if (pushed && !wasPushed)
     {

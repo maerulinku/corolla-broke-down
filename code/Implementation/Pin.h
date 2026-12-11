@@ -1,13 +1,13 @@
-#ifndef UNTITLED2_IPIN_H
-#define UNTITLED2_IPIN_H
-#include <cassert>
+#ifndef UNTITLED2_PIN_H
+#define UNTITLED2_PIN_H
+
 #include <cstdint>
 
 #include "IPin.h"
 
-// Вспомогательные функции: вызывают метод регистра только если такой метод есть.
-// Например, у GPIOC::IDR регистр только для чтения - Set и Toggle у него нет,
-// поэтому для такого регистра эти операции просто ничего не делают.
+// Р’СЃРїРѕРјРѕРіР°С‚РµР»СЊРЅС‹Рµ С„СѓРЅРєС†РёРё: РІС‹Р·С‹РІР°СЋС‚ РјРµС‚РѕРґ СЂРµРіРёСЃС‚СЂР° С‚РѕР»СЊРєРѕ РµСЃР»Рё С‚Р°РєРѕР№ РјРµС‚РѕРґ РµСЃС‚СЊ.
+// РќР°РїСЂРёРјРµСЂ, Сѓ GPIOC::IDR СЂРµРіРёСЃС‚СЂ С‚РѕР»СЊРєРѕ РґР»СЏ С‡С‚РµРЅРёСЏ, РјРµС‚РѕРґРѕРІ Set Рё Toggle Сѓ РЅРµРіРѕ РЅРµС‚,
+// РїРѕСЌС‚РѕРјСѓ РґР»СЏ С‚Р°РєРѕРіРѕ СЂРµРіРёСЃС‚СЂР° СЌС‚Рё РѕРїРµСЂР°С†РёРё РїСЂРѕСЃС‚Рѕ РЅРёС‡РµРіРѕ РЅРµ РґРµР»Р°СЋС‚.
 namespace pin_detail
 {
   template <typename T>
@@ -44,7 +44,9 @@ class Pin final : public IPin
 
     void Reset() override
     {
-      //TPort::Reset(uint8_t(1U) << pinNum);
+      // Р“РѕС‚РѕРІРѕРіРѕ РјРµС‚РѕРґР° Reset Сѓ СЂРµРіРёСЃС‚СЂР° РЅРµС‚: С‡РёС‚Р°РµРј СЂРµРіРёСЃС‚СЂ,
+      // СЃР±СЂР°СЃС‹РІР°РµРј РЅСѓР¶РЅС‹Р№ Р±РёС‚ РјР°СЃРєРѕР№ Рё Р·Р°РїРёСЃС‹РІР°РµРј Р·РЅР°С‡РµРЅРёРµ РѕР±СЂР°С‚РЅРѕ
+      TPort::Write(TPort::Get() & ~(uint8_t(1U) << pinNum));
     }
 
     void Toggle() override
@@ -54,10 +56,8 @@ class Pin final : public IPin
 
     bool GetState() const override
     {
-      // Читаем состояние пина из регистра (для кнопки это GPIOC::IDR)
       return (TPort::Get() & (uint8_t(1U) << pinNum)) != 0U;
     }
-
 };
 
-#endif
+#endif // UNTITLED2_PIN_H
