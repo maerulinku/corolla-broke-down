@@ -570,8 +570,10 @@ private:
 
 * `main.cpp`;
 * `Contracts`: `IPin.h`, `ILed.h`, `IMode.h`, `IButton.h`, `IModeManager.h`;
-* `Implementation`: `Pin.h`, `Led.h`, `ModeBlink.h`, `ModeTree.h`, `ModeChess.h`,
+* `Implementation`: `Pin.h`, `Led.h`, `Button.h`, `ModeBlink.h`, `ModeTree.h`, `ModeChess.h`,
   `ModeManager.h`.
+
+Итого 13 файлов: `main.cpp`, 5 интерфейсов в `Contracts` и 7 реализаций в `Implementation`.
 
 Это актуальная версия проекта, все файлы в кодировке UTF-8, поэтому на GitHub они отображаются
 нормально, без «кракозябр».
